@@ -1,0 +1,2 @@
+{ "name": "kkmcs-kids", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "test": "node tools/test-content.mjs", "serve": "node tools/serve.mjs" } }

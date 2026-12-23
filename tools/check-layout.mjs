@@ -1,0 +1,4 @@
+// node tools/check-layout.mjs [questions per kind]   (needs `npm run serve` in another window)
+import { launch } from './cdp.mjs'; const per = +(process.argv[2] || 1), base = process.env.URL || 'http://localhost:8123';
+const SIZES = [[320, 480], [320, 568], [360, 640], [360, 800], [412, 915], [600, 960], [768, 1024], [800, 1280], [673, 841], [568, 320], [640, 360], [800, 360], [915, 412], [960, 600], [1024, 768], [1280, 800]];
+const b = await launch(); const q = SIZES.slice(); let n = 0; await Promise.all([1, 2, 3, 4].map(async () => { const p = await b.page(1400, 1300, 1, false); await p.goto(base + '/__t/layout.html'); await p.until('window.run'); while (q.length) { const s = q.shift(); const r = await p.eval(`return await run([${JSON.stringify(s)}],${per})`); n = r.kinds; console.log(s.join('x'), JSON.stringify(Object.values(r.out)[0])); } })); console.log(n, 'questions on', SIZES.length, 'screens'); await b.close();

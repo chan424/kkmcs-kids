@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Contact sheet</title><style>body{margin:0;background:#444;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}div{overflow:hidden;position:relative;background:#fff}iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0}small{position:absolute;right:2px;bottom:0;z-index:2;font:12px sans-serif;background:#000;color:#fff;padding:0 4px}</style>
+<script type="module">
+import { reps } from './reps.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 390), H = +(q.get('h') || 780), from = +(q.get('from') || 0), n = +(q.get('n') || 12), z = +(q.get('z') || 0.5), only = q.get('g');
+let L = reps(1); if (only) L = L.filter((r) => only.split(',').includes(r.k)); window.total = L.length; window.keys = L.map((r) => r.k); window.ready = 0;
+L.slice(from, from + n).forEach((r) => { const d = document.createElement('div'); d.style.cssText = `width:${W * z}px;height:${H * z}px`; const f = document.createElement('iframe'); f.width = W; f.height = H; f.style.transform = `scale(${z})`; f.src = '/'; const s = document.createElement('small'); s.textContent = r.k; d.append(f, s); document.body.append(d); f.onload = async () => { const w = f.contentWindow; while (!w.kk) await new Promise((q) => setTimeout(q, 50)); w.kk.DB.set.sound = false; w.kk.play(w.kk.root, { items: [structuredClone(r.it), structuredClone(r.it)], tone: r.tone, onExit() {}, onDone() {} }); window.ready++; }; });
+</script>

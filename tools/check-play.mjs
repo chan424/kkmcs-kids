@@ -1,0 +1,2 @@
+// node tools/check-play.mjs [per kind] [wrong]   The robot player, in a headless browser.
+import { launch } from './cdp.mjs'; const b = await launch(), p = await b.page(1000, 900, 1, false); await p.goto((process.env.URL || 'http://localhost:8123') + '/__t/robot.html'); await p.until('window.robot'); console.log(JSON.stringify(await p.eval(`return await robot({per:${+(process.argv[2] || 1)},wrong:${process.argv[3] === 'wrong'},frames:${+(process.argv[4] || 24)}${process.argv[3] === 'wrong' ? ",only:['pick']" : ''}})`))); await b.close();

@@ -1,0 +1,2 @@
+// Plain old script: if the browser engine is too old to run the app, say so instead of showing an empty screen.
+setTimeout(function () { if (window.kk) return; var a = document.getElementById('app'); if (a && !a.firstChild) a.innerHTML = '<div style="padding:40px;text-align:center;font-size:22px">This device needs an update before KKMCS-kids can play. Please update "Android System WebView" or your browser, then open the app again.</div>'; }, 8000);

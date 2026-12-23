@@ -1,0 +1,343 @@
+// Worlds → units → levels. Each part is [generator, params, how many questions].
+// Goals follow NCERT "Learning Outcomes for the Foundational Stage" (Balvatika 3 = UKG, Grade 1 = Class 1).
+import { G } from './gen.js';
+import { THEMES } from './data-en.js';
+import * as HI from './data-hi.js';
+import * as TE from './data-te.js';
+import * as GK from './data-gk.js';
+const L = (title, ...parts) => ({ title, parts });
+const U = (title, toy, stage, ...levels) => ({ title, toy, stage, levels: levels.flat() });
+const u = 'UKG', c = 'C1';
+
+// ───────── MATHS ─────────
+const numUnit = (title, toy, lo, hi) => U(title, toy, u,
+  L('Meet the numbers', ['numcard', { lo, hi }, hi - lo + 1], ['hearnum', { lo, hi }, 5]),
+  L('Tap and count', ['count', { lo, hi }, 7], ['howmany', { lo, hi }, 5]),
+  L('Trace the numbers', ['tracenum', { lo, hi }, hi - lo + 1], ['hearnum', { lo, hi }, 5]),
+  L('How many?', ['howmany', { lo, hi }, 6], ['whichgroup', { lo, hi }, 6]),
+  L('Numbers in line', ['train', { lo: Math.max(0, lo - 1), hi: hi + 1, len: 4 }, 7], ['arrange', { lo, hi, k: 3, down: false }, 5]),
+  L('Balloon fun', ['pop', { rule: 'num', lo, hi }, 2], ['howmany', { lo, hi, frame: 1 }, 7]));
+const tableUnit = (n, toy) => U(`Table of ${n}`, toy, c,
+  L(`Meet the ${n} times table`, ['tablecard', { n }, 10], ['table', { n, show: 1 }, 5]),
+  L('See the rows', ['table', { n, show: 1 }, 10], ['tablematch', { n }, 1]),
+  L('Join and pop', ['tablematch', { n }, 3], ['pop', { rule: 'table', n }, 1], ['table', { n }, 5]),
+  L('Say it by heart', ['table', { n }, 10], ['train', { lo: n, hi: n * 10, step: n }, 4]),
+  L('Table star', ['table', { n, type: 1 }, 10], ['tablematch', { n }, 1]));
+const sh1 = ['circle', 'square', 'triangle', 'rectangle'], sh2 = [...sh1, 'star', 'oval', 'heart', 'diamond'];
+const maths = [
+  numUnit('Numbers 1 to 5', '🐘', 1, 5),
+  numUnit('Numbers 6 to 10', '🐎', 6, 10),
+  U('Zero to ten', '🦜', u,
+    L('Listen and find', ['hearnum', { lo: 0, hi: 10 }, 12]),
+    L('Number names', ['numname', { lo: 0, hi: 10 }, 12]),
+    L('Spell the numbers', ['spellnum', { lo: 1, hi: 5 }, 5], ['spellnum', { lo: 6, hi: 10 }, 5]),
+    L('Balloons', ['pop', { rule: 'num', lo: 0, hi: 10 }, 3], ['hearnum', { lo: 0, hi: 10 }, 5]),
+    L('Big challenge', ['count', { lo: 3, hi: 10 }, 4], ['numname', { lo: 0, hi: 10 }, 5], ['arrange', { lo: 0, hi: 10, k: 4, down: false }, 4])),
+  numUnit('Numbers 11 to 15', '🐂', 11, 15),
+  numUnit('Numbers 16 to 20', '🦚', 16, 20),
+  U('More and less', '🐒', u,
+    L('Which has more?', ['more', { lo: 1, hi: 6, less: false }, 12]),
+    L('Which has less?', ['more', { lo: 1, hi: 8, less: true }, 12]),
+    L('Mix them up', ['more', { lo: 2, hi: 9 }, 8], ['more', { lo: 1, hi: 10, nums: 1 }, 6]),
+    L('Numbers to 20', ['more', { lo: 1, hi: 20, nums: 1 }, 8], ['biggest', { lo: 1, hi: 20 }, 6]),
+    L('Pop the bigger ones', ['pop', { rule: 'big', n: 5 }, 1], ['pop', { rule: 'big', n: 10 }, 1], ['biggest', { lo: 1, hi: 20 }, 6])),
+  U('Before, after, between', '🐢', u,
+    L('What comes after?', ['neighbour', { kind: 'after', lo: 0, hi: 10 }, 12]),
+    L('What comes before?', ['neighbour', { kind: 'before', lo: 1, hi: 11 }, 10]),
+    L('In between', ['neighbour', { kind: 'between', lo: 0, hi: 12 }, 11]),
+    L('All together', ['neighbour', { lo: 0, hi: 20 }, 13]),
+    L('Missing numbers', ['train', { lo: 0, hi: 20 }, 12]),
+    L('Backwards', ['train', { lo: 0, hi: 15, back: 1 }, 12])),
+  U('Shapes', '🏠', u,
+    L('Meet the shapes', ['shapecard', { set: sh1 }, 4], ['shape', { set: sh1 }, 8]),
+    L('More shapes', ['shapecard', { set: sh2.slice(4) }, 4], ['shape', { set: sh2 }, 8]),
+    L('Shapes around us', ['shapeobj', {}, 7], ['shape', { set: sh2 }, 6]),
+    L('Count the sides', ['sides', {}, 6], ['shape', { set: [...sh2, 'hexagon', 'pentagon'] }, 7]),
+    L('Shape dots', ['dots', { set: ['square', 'triangle', 'star'] }, 2], ['shape', { set: sh2 }, 6])),
+  U('Big, small, long, short', '🦒', u,
+    L('Big and small', ['compare', {}, 11]),
+    L('Tall, short, long', ['compare', { more: 1 }, 13]),
+    L('Heavy and light', ['heavy', {}, 12]),
+    L('Mix them up', ['compare', { more: 1 }, 7], ['heavy', {}, 7])),
+  U('Where is it?', '🐱', u,
+    L('On, in, under', ['position', { set: ['on', 'under', 'in', 'beside'] }, 12]),
+    L('Near, far, left, right', ['position', { set: ['near', 'far', 'left', 'right'] }, 10]),
+    L('Who is first?', ['ordinal', { k: 4 }, 10]),
+    L('Stand in line', ['ordinal', { k: 5 }, 8], ['position', { set: ['on', 'under', 'in', 'beside', 'near', 'far'] }, 5])),
+  U('Patterns', '🪀', u,
+    L('One, two, one, two', ['pattern', { kinds: ['AB'] }, 12]),
+    L('Double trouble', ['pattern', { kinds: ['AAB', 'ABB'] }, 12]),
+    L('Three in a row', ['pattern', { kinds: ['ABC'] }, 12]),
+    L('Pattern master', ['pattern', { kinds: ['AB', 'AAB', 'ABB', 'ABC'] }, 14])),
+  U('Adding up to 5', '🐥', u,
+    L('Put together', ['addpic', { max: 5 }, 10]),
+    L('How many now?', ['addpic', { max: 5 }, 6], ['jump', { op: '+', max: 5, by: 2 }, 4]),
+    L('Plus sums', ['sum', { op: '+', max: 5, frame: 1 }, 12]),
+    L('Match the sums', ['summemory', { max: 6, k: 4 }, 1], ['sum', { op: '+', max: 5, zero: 1 }, 9]),
+    L('Pop the sums', ['pop', { rule: 'sum', max: 5 }, 2], ['addpic', { max: 5 }, 5])),
+  U('Adding up to 10', '🐰', u,
+    L('Picture sums', ['addpic', { max: 9, lo: 5 }, 11]),
+    L('Frog jumps', ['jump', { op: '+', max: 10 }, 10]),
+    L('Ten frames', ['sum', { op: '+', max: 10, lo: 5, frame: 1 }, 12]),
+    L('Quick sums', ['sum', { op: '+', max: 10 }, 13]),
+    L('Make ten', ['sum', { op: '+', ten: 1, frame: 1 }, 6], ['missadd', { max: 10 }, 6]),
+    L('Sum party', ['summemory', { max: 10, k: 5 }, 1], ['pop', { rule: 'sum', max: 10 }, 1], ['sum', { op: '+', max: 10 }, 5])),
+  U('Taking away', '🐸', u,
+    L('Take away 1 and 2', ['subpic', { max: 5 }, 10]),
+    L('How many are left?', ['subpic', { max: 9, lo: 5 }, 11]),
+    L('Frog jumps back', ['jump', { op: '-', max: 10 }, 10]),
+    L('Minus sums', ['sum', { op: '-', max: 9 }, 13]),
+    L('Plus or minus', ['subpic', { max: 9 }, 4], ['addpic', { max: 9 }, 4], ['sum', { max: 9 }, 5])),
+  U('Numbers up to 50', '🚂', u,
+    L('Meet 21 to 30', ['numcard', { lo: 21, hi: 30 }, 10], ['hearnum', { lo: 21, hi: 30 }, 6]),
+    L('Meet 31 to 40', ['numcard', { lo: 31, hi: 40 }, 10], ['hearnum', { lo: 21, hi: 40 }, 6]),
+    L('Meet 41 to 50', ['numcard', { lo: 41, hi: 50 }, 10], ['hearnum', { lo: 31, hi: 50 }, 6]),
+    L('Fill the train', ['train', { lo: 10, hi: 50 }, 13]),
+    L('Neighbours', ['neighbour', { lo: 10, hi: 50 }, 13]),
+    L('Dot to dot', ['dots', { set: ['star', 'house', 'fish'] }, 2], ['train', { lo: 20, hi: 50, any: 1 }, 7])),
+  U('Numbers up to 100', '🦁', c,
+    L('Meet 51 to 60', ['numcard', { lo: 51, hi: 60 }, 10], ['hearnum', { lo: 41, hi: 60 }, 6]),
+    L('Meet 61 to 75', ['numcard', { lo: 61, hi: 75 }, 15], ['hearnum', { lo: 51, hi: 75 }, 5]),
+    L('Meet 76 to 100', ['numcard', { lo: 86, hi: 100 }, 15], ['hearnum', { lo: 71, hi: 99 }, 5]),
+    L('Listen and find', ['hearnum', { lo: 11, hi: 99 }, 14]),
+    L('Missing numbers', ['train', { lo: 50, hi: 100 }, 13]),
+    L('Neighbours', ['neighbour', { lo: 30, hi: 99 }, 13]),
+    L('Count backwards', ['train', { lo: 20, hi: 99, back: 1 }, 13]),
+    L('Type the number', ['train', { lo: 10, hi: 100, any: 1, type: 1 }, 12])),
+  U('Tens and ones', '🏰', c,
+    L('Count the tens', ['tens', { lo: 11, hi: 30 }, 12]),
+    L('Bigger numbers', ['tens', { lo: 21, hi: 99 }, 12]),
+    L('Build the number', ['build', { lo: 11, hi: 39 }, 9]),
+    L('How many tens?', ['placeq', { hi: 99 }, 12]),
+    L('Put it together', ['expand', {}, 12]),
+    L('Builder challenge', ['build', { lo: 31, hi: 79 }, 5], ['tens', { lo: 21, hi: 99 }, 4], ['placeq', { hi: 99 }, 4])),
+  U('Compare numbers', '🐊', c,
+    L('Bigger number', ['more', { lo: 10, hi: 99, nums: 1 }, 13]),
+    L('Crocodile mouth', ['signs', { lo: 1, hi: 20 }, 12]),
+    L('Signs to 99', ['signs', { lo: 10, hi: 99 }, 13]),
+    L('Small to big', ['arrange', { lo: 1, hi: 50, down: false }, 9]),
+    L('Big to small', ['arrange', { lo: 10, hi: 99, down: true }, 9]),
+    L('Champion', ['biggest', { lo: 10, hi: 99 }, 6], ['signs', { lo: 10, hi: 99 }, 5], ['arrange', { lo: 10, hi: 99 }, 4])),
+  U('Number names', '📚', c,
+    L('Eleven to twenty', ['numname', { lo: 11, hi: 20 }, 13]),
+    L('Tens names', ['numname', { set: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] }, 13]),
+    L('Spell eleven to fifteen', ['spellnum', { lo: 11, hi: 15 }, 5], ['numname', { lo: 11, hi: 20 }, 5]),
+    L('Spell sixteen to twenty', ['spellnum', { lo: 16, hi: 20 }, 5], ['numname', { lo: 11, hi: 20 }, 4]),
+    L('Names to 99', ['numname', { lo: 21, hi: 99 }, 13])),
+  U('Adding up to 20', '🦋', c,
+    L('Doubles', ['sum', { op: '+', doubles: 1, max: 20, frame: 1 }, 10], ['missadd', { max: 10 }, 3]),
+    L('Make ten first', ['sum', { op: '+', ten: 1 }, 5], ['sum', { op: '+', cross: 1, max: 18, frame: 1 }, 8]),
+    L('Frog to 20', ['jump', { op: '+', max: 20, by: 6 }, 11]),
+    L('Quick sums', ['sum', { op: '+', lo: 10, max: 20 }, 14]),
+    L('Hidden numbers', ['missadd', { max: 18 }, 13]),
+    L('Type the answer', ['sum', { op: '+', lo: 8, max: 20, type: 1 }, 13]),
+    L('Sum party', ['summemory', { max: 18, k: 6 }, 1], ['pop', { rule: 'sum', max: 15 }, 1], ['sum', { op: '+', cross: 1, max: 18 }, 5])),
+  U('Taking away up to 20', '🦊', c,
+    L('Frog jumps back', ['jump', { op: '-', max: 20, by: 6 }, 11]),
+    L('Quick take away', ['sum', { op: '-', lo: 10, max: 18, by: 9 }, 14]),
+    L('Fact families', ['family', { max: 10 }, 7], ['family', { max: 18 }, 6]),
+    L('Cross the ten', ['sum', { op: '-', cross: 1, max: 18 }, 13]),
+    L('Type the answer', ['sum', { op: '-', lo: 6, max: 20, by: 9, type: 1 }, 13]),
+    L('Plus and minus', ['sum', { lo: 6, max: 20 }, 15])),
+  U('Bigger sums', '🚀', c,
+    L('Tens and ones plus ones', ['sum', { op: '+', two: 1, ones: 1, col: 1 }, 11]),
+    L('Two-digit adding', ['sum', { op: '+', two: 1, col: 1 }, 11]),
+    L('Type the sum', ['sum', { op: '+', two: 1, col: 1, type: 1 }, 11]),
+    L('Two-digit minus ones', ['sum', { op: '-', two: 1, ones: 1, col: 1 }, 11]),
+    L('Two-digit take away', ['sum', { op: '-', two: 1, col: 1 }, 11]),
+    L('Big sum champion', ['sum', { two: 1, col: 1, type: 1 }, 12])),
+  U('Story sums', '👑', c,
+    L('Adding stories', ['story', { op: '+', max: 10 }, 9]),
+    L('Taking-away stories', ['story', { op: '-', max: 10 }, 9]),
+    L('Plus or minus?', ['whichop', {}, 6], ['story', { max: 10 }, 5]),
+    L('Stories to 20', ['story', { max: 20 }, 10]),
+    L('Story champion', ['story', { max: 20 }, 11])),
+  U('Skip counting', '🐇', c,
+    L('Count in twos', ['train', { lo: 2, hi: 30, step: 2 }, 9], ['dots', { set: ['star'], step: 2 }, 1]),
+    L('Count in fives', ['train', { lo: 5, hi: 60, step: 5 }, 9], ['dots', { set: ['house'], step: 5 }, 1]),
+    L('Count in tens', ['train', { lo: 10, hi: 100, step: 10 }, 9], ['dots', { set: ['fish'], step: 10 }, 1]),
+    L('Mix them up', ['train', { lo: 2, hi: 40, step: 2 }, 5], ['train', { lo: 5, hi: 100, step: 5 }, 5], ['train', { lo: 10, hi: 100, step: 10 }, 3])),
+  U('Even and odd', '🧦', c,
+    L('Find a partner', ['pairs2', { lo: 1, hi: 10 }, 9]),
+    L('Tap even or odd', ['oddeven', { lo: 1, hi: 20 }, 13]),
+    L('Sort them', ['oddsort', { lo: 1, hi: 20 }, 3], ['oddeven', { lo: 1, hi: 50 }, 5]),
+    L('Pop them', ['pop', { rule: 'even' }, 1], ['pop', { rule: 'odd' }, 1], ['oddeven', { lo: 10, hi: 99 }, 7])),
+  U('Equal groups', '🍇', c,
+    L('Groups of things', ['groups', { g: 3, k: 4 }, 11]),
+    L('Bigger groups', ['groups', { g: 5, k: 5 }, 12]),
+    L('Same as', ['repadd', {}, 9], ['groups', {}, 3]),
+    L('Share fairly', ['share', { max: 12 }, 10]),
+    L('Half and share', ['half', {}, 5], ['share', { max: 15 }, 6])),
+  ...[[2, '🚲'], [3, '🛺'], [4, '🚜'], [5, '✋'], [6, '🐞'], [7, '🌈'], [8, '🐙'], [9, '🪁'], [10, '🔟']].map(([n, t]) => tableUnit(n, t)),
+  U('Table champion', '🏆', c,
+    L('Twos, threes, fours', ['table', { ns: [2, 3, 4] }, 15]),
+    L('Fives and tens', ['table', { ns: [5, 10] }, 14]),
+    L('Sixes, sevens, eights', ['table', { ns: [6, 7, 8] }, 14]),
+    L('All tables', ['table', { ns: [2, 3, 4, 5, 6, 7, 8, 9, 10] }, 15]),
+    L('Type it', ['table', { ns: [2, 3, 4, 5, 10], type: 1 }, 14])),
+  U('Money', '💰', c,
+    L('Meet our money', ['coincard', {}, 7], ['coin', {}, 6]),
+    L('How much?', ['money', { max: 10, k: 2 }, 11]),
+    L('More coins', ['money', { max: 20, k: 4 }, 11]),
+    L('Pay the shopkeeper', ['pay', { lo: 2, hi: 10 }, 8]),
+    L('Shop champion', ['pay', { lo: 8, hi: 20 }, 6], ['money', { max: 20, k: 4 }, 4])),
+  U('Time', '🕒', c,
+    L('Morning, noon, night', ['daily', {}, 5], ['steps', {}, 4]),
+    L('What time is it?', ['clock', {}, 12]),
+    L('Move the hands', ['setclock', {}, 9]),
+    L('Half past', ['clock', { half: 1 }, 12]),
+    L('Clock champion', ['setclock', { half: 1 }, 6], ['clock', { half: 1 }, 5])),
+  U('Days and months', '📅', c,
+    L('Days of the week', ['listcard', { list: 'DAYS' }, 7], ['nextin', { list: 'DAYS' }, 6]),
+    L('Yesterday and tomorrow', ['nextin', { list: 'DAYS', back: 1 }, 8], ['orderlist', { list: 'DAYS' }, 3]),
+    L('Months of the year', ['listcard', { list: 'MONTHS' }, 12], ['nextin', { list: 'MONTHS' }, 5]),
+    L('Month master', ['nextin', { list: 'MONTHS', back: 1 }, 8], ['orderlist', { list: 'MONTHS' }, 4])),
+  U('Solid shapes', '🎲', c,
+    L('Balls, boxes, cones', ['solid', {}, 11]),
+    L('Roll or slide?', ['rollslide', {}, 6], ['solid', {}, 6]),
+    L('Shape champion', ['solid', {}, 7], ['sides', {}, 5])),
+  U('Measuring and charts', '📏', c,
+    L('How long?', ['measure', {}, 10]),
+    L('Read the chart', ['graph', {}, 11]),
+    L('Measure and compare', ['measure', {}, 5], ['compare', { more: 1 }, 4], ['graph', {}, 5])),
+];
+
+// ───────── Words in any language: a full set of levels from one word list ─────────
+const wordLevels = (set, lang, name, n) => [
+  L(name ? `Meet: ${name}` : 'Meet the words', ['wordcard', { set, lang }, n], ['hearpic', { set, lang }, Math.min(n, 8)]),
+  L('Read and match', ['readpic', { set, lang }, Math.min(n, 9)], ['wordmatch', { set, lang }, 2]),
+  L('Build the words', ['spell', { set, lang }, Math.min(n, 9)]),
+  L('Word champion', ['missing', { set, lang }, Math.min(n, 6)], ['picword', { set, lang }, Math.min(n, 5)], ['wordmemory', { set, lang, k: Math.min(n, 4) }, 1]),
+];
+// ───────── ENGLISH ─────────
+const AZ = [[0, 5], [5, 10], [10, 15], [15, 20], [20, 26]];
+const cvc = (v, toy) => U(`Short ${v} words`, toy, u, wordLevels(v, 'en', '', 10), L('Find the vowel', ['missing', { set: v, vowel: 1 }, 9], ['readpic', { set: v }, 4]));
+const phon = (title, toy, a, b) => U(title, toy, c,
+  L(`Words with ${a}`, ['wordcard', { set: a }, 6], ['hearpic', { set: a }, 6]),
+  L(`Words with ${b}`, ['wordcard', { set: b }, 6], ['hearpic', { set: b }, 6]),
+  L('Read and match', ['readpic', { set: `${a}+${b}` }, 9], ['wordmatch', { set: `${a}+${b}` }, 2]),
+  L('Build the words', ['spell', { set: `${a}+${b}` }, 9]));
+const sight = (n, toy) => U(`Magic words ${n + 1}`, toy, n < 2 ? u : c,
+  L('Meet the magic words', ['sightcard', { n }, 10], ['sighthear', { n }, 5]),
+  L('Listen and find', ['sighthear', { n }, 10], ['sightfill', { n }, 4]),
+  L('Finish the sentence', ['sightfill', { n }, 10]),
+  L('Build the words', ['sightspell', { n }, 9]));
+const theme = (t, toy, stage = c) => U(t, toy, stage, wordLevels(t, 'en', '', Math.min(9, THEMES[t].length)));
+const tales = (lang, a, b, toy, title, stage) => U(title, toy, stage, Array.from({ length: b - a }, (_, k) => L(`Story ${k + 1}`, ['tale', { lang, n: a + k }, 1], ['taleq', { lang, n: a + k }, 3], ['taleorder', { lang, n: a + k }, 1])));
+const english = [
+  U('Capital letters', '🍎', u, ...AZ.map(([from, to], i) => L(`Meet ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[from]} to ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[to - 1]}`, ['lettercard', { from, to }, to - from], ['letterhear', { from, to }, 5], ['letterpic', { from, to }, 4])), L('All capitals', ['letterhear', {}, 8], ['nextletter', {}, 6])),
+  U('Write capitals', '✏️', u, ...AZ.map(([from, to]) => L(`Trace ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[from]} to ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[to - 1]}`, ['lettertrace', { from, to }, to - from], ['lettermatch', { from, to }, 2]))),
+  U('Small letters', '🐜', u, ...AZ.map(([from, to], i) => L(`Meet ${'abcdefghijklmnopqrstuvwxyz'[from]} to ${'abcdefghijklmnopqrstuvwxyz'[to - 1]}`, ['lettercard', { from, to, both: 1 }, to - from], ['letterhear', { from, to, small: 1 }, 5], ['lettermatch', { from, to, case: 1 }, 1])), L('Capital and small', ['lettermatch', { case: 1 }, 5])),
+  U('Write small letters', '🖍️', u, ...AZ.map(([from, to]) => L(`Trace ${'abcdefghijklmnopqrstuvwxyz'[from]} to ${'abcdefghijklmnopqrstuvwxyz'[to - 1]}`, ['lettertrace', { from, to, small: 1 }, to - from], ['letterhear', { from, to, small: 1 }, 5]))),
+  U('First sounds', '👂', u,
+    L('What does it start with?', ['firstsound', {}, 12]), L('Same sound', ['firstsound', {}, 13]),
+    L('Vowels', ['vowel', {}, 8], ['pop', { rule: 'vowel' }, 1]), L('Letter balloons', ['pop', { rule: 'letter' }, 2], ['nextletter', { small: 1 }, 7]),
+    L('Letter detective', ['firstsound', {}, 7], ['nextletter', {}, 6])),
+  cvc('a', '🐱'), cvc('e', '🐔'), cvc('i', '🐷'), cvc('o', '🐶'), cvc('u', '🦆'),
+  U('All short words', '🚐', u, L('Read them all', ['readpic', { set: 'a+e+i+o+u' }, 14]), L('Spell them all', ['spell', { set: 'a+e+i+o+u' }, 10]), L('Missing letters', ['missing', { set: 'a+e+i+o+u' }, 13]), L('Tricky letters', ['spell', { set: 'a+e+i+o+u', extra: 2 }, 10])),
+  U('Rhyming words', '🎵', u, L('Words that rhyme', ['rhyme', {}, 9]), L('More rhymes', ['rhyme', {}, 9]), L('Rhyme champion', ['rhyme', {}, 10])),
+  sight(0, '🪄'), sight(1, '🎩'),
+  U('One and many', '🥚', u, L('Add an s', ['plural', { from: 0, to: 10 }, 12]), L('Tricky ones', ['plural', { from: 10 }, 10]), L('All together', ['plural', {}, 14])),
+  U('a and an', '🍊', u, L('a or an?', ['article', {}, 12]), L('a or an champion', ['article', {}, 13])),
+  U('Opposites', '🌗', u, L('Find the opposite', ['opposite', {}, 11]), L('Join the opposites', ['oppmatch', {}, 4]), L('Opposite champion', ['opposite', {}, 8], ['oppmatch', {}, 2])),
+  U('First sentences', '💬', u, L('Read with me', ['sentcard', { n: 0 }, 8], ['sentpic', { n: 0 }, 5]), L('Build sentences', ['sent', { n: 0 }, 10]), L('Read alone', ['sentpic', { n: 0 }, 11])),
+  phon('sh and ch', '🚢', 'sh', 'ch'), phon('th and ee', '🌳', 'th', 'ee'), phon('oo and ow', '🌙', 'oo', 'ow'), phon('ai and oa', '⛵', 'ai', 'oa'), phon('ar and magic e', '⭐', 'ar', 'a-e'), phon('More magic e', '🌹', 'i-e', 'o-e'),
+  sight(2, '🎁'), sight(3, '🔑'), sight(4, '🎈'), sight(5, '💎'),
+  theme('Animals', '🦁'), theme('Fruits', '🍌'), theme('Vegetables', '🥕'), theme('My body', '👀'), theme('My family', '👪'), theme('Food', '🍞'), theme('Clothes', '👕'), theme('School', '🎒'), theme('Vehicles', '🚌'), theme('Home', '🛏️'), theme('Nature', '🌸'),
+  U('Naming words', '🏷️', c, L('Person or place?', ['nounsort', { two: ['Person', 'Place'] }, 4]), L('Animal or thing?', ['nounsort', { two: ['Animal', 'Thing'] }, 4]), L('Name champion', ['nounsort', { two: ['Person', 'Animal'] }, 2], ['nounsort', { two: ['Place', 'Thing'] }, 2])),
+  U('Action words', '🏃', c, L('Find the action', ['verb', {}, 12]), L('Action champion', ['verb', {}, 14])),
+  U('Describing words', '🐆', c, L('How is it?', ['adj', {}, 10]), L('Describe it', ['adj', {}, 12])),
+  U('He, she, it, they', '👧', c, L('Swap the name', ['pronoun', {}, 10]), L('Swap champion', ['pronoun', {}, 12])),
+  U('am, is, are', '🙋', c, L('am, is, are', ['fill', { set: 'be' }, 11]), L('has and have', ['fill', { set: 'have' }, 10]), L('this and these', ['fill', { set: 'this' }, 8], ['fill', { set: 'be' }, 4])),
+  U('in, on, under', '📦', c, L('Where is the cat?', ['prep', {}, 8], ['position', { set: ['on', 'under', 'in', 'beside'] }, 4]), L('Position champion', ['prep', {}, 11])),
+  U('Capitals and full stops', '❓', c, L('Which is correct?', ['caps', {}, 8]), L('Full stop or question?', ['fill', { set: 'end' }, 10]), L('Writer champion', ['caps', {}, 5], ['fill', { set: 'end' }, 6])),
+  U('Build sentences', '🧱', c, L('Four words', ['sent', { n: 1 }, 10]), L('Read and choose', ['sentpic', { n: 1 }, 11]), L('Longer sentences', ['sent', { n: 2 }, 9]), L('Read long ones', ['sentcard', { n: 2 }, 6], ['sentpic', { n: 2 }, 7])),
+  tales('en', 0, 5, '🐢', 'Story time 1', c), tales('en', 5, 10, '🐦‍⬛', 'Story time 2', c), tales('en', 10, 16, '🦁', 'Story time 3', c),
+];
+// ───────── HINDI and TELUGU share one shape ─────────
+const letterUnits = (lang, kind, n, toys, title, stage) => Array.from({ length: Math.ceil(n / 2) }, (_, k) => {
+  const sets = [k * 2, k * 2 + 1].filter((i) => i < n), p = { lang, kind }, last = { ...p, sets };
+  return U(`${title} ${k + 1}`, toys[k], stage,
+    ...sets.map((s) => { const len = new Set((kind === 'v' ? (lang === 'hi' ? HI.SWAR : TE.ACHULU) : (lang === 'hi' ? HI.VYANJAN : TE.HALLULU))[s].map((x) => x.w)).size; return L('Meet the letters', ['lettercard', { ...p, sets: [s] }, len], ['letterhear', { ...p, sets: [s] }, len], ['letterpic', { ...p, sets: [s] }, len]); }),
+    ...sets.map((s) => L('Trace the letters', ['lettertrace', { ...p, sets: [s] }, 5], ['lettermatch', { ...p, sets: [s] }, 1])),
+    L('Letter champion', ['letterhear', last, sets.length * 4], ['lettermatch', last, 2]));
+});
+const wu = (lang, key, title, toy, stage) => { const S = (lang === 'hi' ? HI : TE).SETS; return U(title, toy, stage, wordLevels(key, lang, '', Math.min(9, key.split('+').reduce((t, k) => t + S[k].length, 0)))); };
+const lang2 = (lang) => {
+  const h = lang === 'hi', p = { lang };
+  const T = h ? HI : TE;
+  const nm = h ? ['गिनती', 'रंग', 'उल्टे शब्द', 'एक और अनेक', 'वाक्य', 'सही शब्द', 'कहानी'] : ['అంకెలు', 'రంగులు', 'వ్యతిరేక పదాలు', 'ఏకవచనం, బహువచనం', 'వాక్యాలు', 'సరైన పదం', 'కథలు'];
+  return [
+    ...(h ? letterUnits('hi', 'v', 2, ['🥭'], 'स्वर', u) : letterUnits('te', 'v', 3, ['🐄', '🐘'], 'అచ్చులు', u)),
+    ...(h ? letterUnits('hi', 'c', 6, ['🪷', '🥁', '🐻'], 'व्यंजन', u) : letterUnits('te', 'c', 6, ['🔔', '🦊', '🦢'], 'హల్లులు', u)),
+    ...(h ? [wu('hi', 'two', 'दो अक्षर वाले शब्द', '🏠', u), wu('hi', 'three', 'तीन अक्षर वाले शब्द', '🦆', u), wu('hi', 'four', 'चार अक्षर वाले शब्द', '🌳', u)] : [wu('te', 'simple', 'సరళ పదాలు', '⛵', u)]),
+    U(nm[0], h ? '🔢' : '🧮', u, L('1 – 10', ['lnumcard', { ...p, lo: 1 }, 10], ['lnum', { ...p, lo: 1, hi: 10 }, 5]), L('1 – 10 ✓', ['lnum', { ...p, lo: 1, hi: 10 }, 7], ['lcount', { ...p, lo: 1, hi: 10 }, 6]), L('11 – 20', ['lnumcard', { ...p, lo: 11 }, 10], ['lnum', { ...p, lo: 11, hi: 20 }, 5]), L('1 – 20', ['lnum', { ...p, lo: 1, hi: 20 }, 13])),
+    U(nm[1], '🌈', u, L('Meet the colours', ['colourcard', p, 8], ['colour', p, 6]), L('Colour champion', ['colour', p, 13])),
+    ...(h ? [['aa', 'आ की मात्रा  ा', '👂'], ['i', 'इ की मात्रा  ि', '🦋'], ['ii', 'ई की मात्रा  ी', '🐟'], ['u', 'उ की मात्रा  ु', '🌹'], ['uu', 'ऊ की मात्रा  ू', '👟'], ['e', 'ए की मात्रा  े', '🦁'], ['ai', 'ऐ की मात्रा  ै', '👓'], ['o', 'ओ की मात्रा  ो', '🦚'], ['au', 'औ की मात्रा  ौ', '🧸'], ['an', 'अं की मात्रा  ं', '🐵'], ['chand', 'चंद्रबिंदु  ँ', '🌙']] : [['aa', 'ఆ గుణింతం  ా', '🚗'], ['i', 'ఇ గుణింతం  ి', '🦜'], ['ii', 'ఈ గుణింతం  ీ', '🪔'], ['u', 'ఉ గుణింతం  ు', '🐯'], ['uu', 'ఊ గుణింతం  ూ', '💐'], ['e', 'ఎ గుణింతం  ె', '🦚'], ['ee', 'ఏ గుణింతం  ే', '🐟'], ['ai', 'ఐ గుణింతం  ై', '🚂'], ['o', 'ఒ గుణింతం  ొ', '🪆'], ['oo', 'ఓ గుణింతం  ో', '🐵'], ['au', 'ఔ గుణింతం  ౌ', '🤗'], ['am', 'సున్నా  ం', '🦁'], ['double', 'ఒత్తులు', '🐸']]).map(([k, t, toy]) => wu(lang, k, t, toy, c)),
+    ...[['animals', h ? 'जानवर' : 'జంతువులు', '🐫'], ['food', h ? 'खाना' : 'ఆహారం', '🍚'], ['body', h ? 'शरीर' : 'శరీరం', '👁️'], ['family', h ? 'परिवार' : 'కుటుంబం', '👵']].map(([k, t, toy]) => wu(lang, k, t, toy, c)),
+    U(nm[2], '🌗', c, L('Find the opposite', ['opposite', p, 10]), L('Join the opposites', ['oppmatch', p, 3], ['opposite', p, 5])),
+    U(nm[3], '🥚', c, L('One or many?', ['plural', p, 10]), L('Champion', ['plural', p, 13])),
+    U(nm[4], '💬', c, L('Read with me', ['sentcard', { ...p, n: 0 }, 8], ['sentpic', { ...p, n: 0 }, 5]), L('Build sentences', ['sent', { ...p, n: 0 }, 10]), L('Longer sentences', ['sentcard', { ...p, n: 1 }, 6], ['sentpic', { ...p, n: 1 }, 7]), L('Sentence champion', ['sent', { ...p, n: 1 }, 9])),
+    U(nm[5], '🎯', c, L('Finish the sentence', ['lfill', p, 10])),
+    tales(lang, 0, 3, '🐦‍⬛', `${nm[6]} 1`, c), tales(lang, 3, 6, '🐘', `${nm[6]} 2`, c),
+  ];
+};
+// ───────── WORLD AROUND ME ─────────
+const know = (title, toy, stage, t, quiz, sort) => { const n = Math.min(8, t.split('+').reduce((a, k) => a + GK.TOPICS[k].length, 0)); return U(title, toy, stage,
+  L('Look and learn', ['fact', { t }, n], ['topicpic', { t }, 5]),
+  L('Play with them', ['topicmatch', { t }, 2], ['topicmemory', { t, k: 4 }, 1], ['topicfact', { t }, 6]),
+  L('Quiz time', ['topicname', { t }, 6], ...(quiz ? [['quiz', { set: quiz }, Math.min(6, GK.QUIZ[quiz].length)]] : [['topicfact', { t }, 6]]), ...(sort ? [['gksort', { set: sort }, 1]] : []))); };
+const cats = { a: ['🐘', '🦁', '🐄', '🐶', '🐰', '🐯'], f: ['🥭', '🍌', '🍇', '🍎', '🍍', '🍉'], v: ['🚗', '🚌', '🚂', '🚲', '🚚', '✈️'], c: ['👕', '👗', '🧥', '🧦', '👖', '🧤'], t: ['⚽', '🏏', '🏸', '🏑', '🎾'], m: ['🥁', '🎸', '🎻', '🎺', '🎹'] };
+const world = [
+  know('My senses', '👃', u, 'senses', 'senses'), know('My body', '💪', u, 'body', 'senses'),
+  know('Wild animals', '🐯', u, 'wild', 'homes', 'farmwild'), know('Farm animals', '🐓', u, 'farm', 'gives'), know('Sea animals', '🐳', u, 'sea', 'homes', 'landwater'), know('Birds', '🦉', u, 'birds', 'babies', 'canfly'), know('Little creatures', '🐝', u, 'insects', 'babies'),
+  U('Colours', '🎨', u, L('Meet the colours', ['colourcard', {}, 10], ['colour', {}, 6]), L('Mix the colours', ['mixcol', {}, 4], ['colour', {}, 8]), L('Colour champion', ['colour', {}, 14])),
+  know('Fruits', '🍍', u, 'fruits', null, 'fruitveg'), know('Vegetables', '🌽', u, 'vegetables', null, 'healthy'),
+  know('On the road', '🚚', u, 'land', 'vehicles', 'roadsky'), know('Sky and sea travel', '🚁', u, 'fly', 'vehicles'),
+  U('Good habits', '🪥', u, L('What should I do?', ['quiz', { set: 'habits' }, 8], ['gksort', { set: 'goodbad' }, 1]), L('Clean and strong', ['gksort', { set: 'goodbad' }, 1], ['gksort', { set: 'healthy' }, 1], ['quiz', { set: 'habits' }, 5])),
+  U('Feelings', '😊', u, L('How do they feel?', ['quiz', { set: 'feelings' }, 8]), L('Kind friends', ['quiz', { sets: ['feelings', 'habits'] }, 11])),
+  U('Stay safe', '🚦', u, L('Road and home', ['quiz', { set: 'safety' }, 8]), L('Safety star', ['quiz', { sets: ['safety', 'habits'] }, 12])),
+  U('Which is different?', '🔍', u, L('Find the odd one', ['odd', { of: cats }, 12]), L('Sharp eyes', ['odd', { of: cats }, 8], ['shadow', { k: 3 }, 6]), L('Shadow play', ['shadow', { k: 4 }, 12])),
+  U('Sort it out', '🧺', u, L('Living or not?', ['gksort', { set: 'living' }, 2], ['gksort', { set: 'landwater' }, 1]), L('Hot, cold, day, night', ['gksort', { set: 'hotcold' }, 1], ['gksort', { set: 'daynight' }, 1], ['gksort', { set: 'inout' }, 1]), L('Sorting champion', ['gksort', { set: 'clothes' }, 1], ['gksort', { set: 'fruitveg' }, 1], ['gksort', { set: 'canfly' }, 1], ['gksort', { set: 'farmwild' }, 1])),
+  know('Plants', '🌱', c, 'plants', 'water', 'living'), know('People who help us', '👩‍⚕️', c, 'helpers', 'helpers'), know('Places we visit', '🏥', c, 'places', 'helpers'),
+  know('Weather and seasons', '☔', c, 'weather', 'weather', 'clothes'), know('Sun, moon and stars', '🌍', c, 'sky', 'sky', 'daynight'),
+  know('Our India', '🪔', c, 'india', 'india'), know('Festivals', '🎆', c, 'festivals', 'festivals'), know('Music', '🎻', c, 'music', null), know('Sports', '🏏', c, 'sports', null, 'inout'), know('Things at home', '☎️', c, 'home', null, 'inout'),
+  U('What comes first?', '🐛', c, L('How things grow', ['steps', {}, 8]), L('Step by step', ['steps', {}, 6], ['daily', {}, 4])),
+  U('Famous Indians', '🧑‍🚀', c, L('Who was it?', ['quiz', { set: 'leaders' }, 5], ['quiz', { set: 'india' }, 6]), L('India champion', ['quiz', { sets: ['leaders', 'india', 'festivals'] }, 14])),
+  U('How many? Quiz', '🕷️', c, L('Count the world', ['quiz', { set: 'count' }, 9]), L('Super quiz', ['quiz', { sets: ['count', 'sky', 'water', 'homes'] }, 14]), L('Giant quiz', ['quiz', { sets: ['vehicles', 'gives', 'babies', 'weather'] }, 15])),
+];
+// ───────── FUN PARK ─────────
+const pics = ['fish', 'house', 'flower', 'butterfly', 'rocket', 'elephant', 'car', 'kite'];
+const fun = [
+  U('Memory cards', '🃏', u, ...[3, 4, 5, 6, 6, 8].map((k, i) => L(`Memory ${i + 1}`, ['picmemory', { k }, i < 2 ? 3 : 2]))),
+  U('Colouring', '🖌️', u, ...pics.map((x) => L(x[0].toUpperCase() + x.slice(1), ['paint', { set: [x] }, 1]))),
+  U('Picture puzzles', '🧩', u, ...[2, 2, 3, 3, 3, 4].map((k, i) => L(`Puzzle ${i + 1}`, ['jigsaw', { k }, k === 2 ? 4 : k === 3 ? 2 : 1]))),
+  U('Join the dots', '🐠', u, L('Dots 1', ['dots', { set: ['house', 'fish'] }, 2]), L('Dots 2', ['dots', { set: ['star', 'boat'] }, 2]), L('Dots in twos', ['dots', { set: ['fish', 'boat'], step: 2 }, 2]), L('Dots in fives', ['dots', { set: ['house', 'star'], step: 5 }, 2])),
+  U('Mazes', '🐭', u, ...[5, 6, 7, 8, 9, 10].map((size, i) => L(`Maze ${i + 1}`, ['maze', { size }, 3]))),
+  U('Musical toys', '🎹', u, ...[3, 4, 5, 6].map((len, i) => L(`Tune ${i + 1}`, ['simon', { len }, 2]))),
+  U('Balloon park', '🎈', u, L('Numbers', ['pop', { rule: 'num', lo: 1, hi: 9 }, 4]), L('Letters', ['pop', { rule: 'letter' }, 4]), L('Bigger than 5', ['pop', { rule: 'big', n: 5 }, 2], ['pop', { rule: 'vowel' }, 2]), L('Sums', ['pop', { rule: 'sum', max: 10 }, 4]), L('Even and odd', ['pop', { rule: 'even' }, 2], ['pop', { rule: 'odd' }, 2]), L('Times tables', ['pop', { rule: 'table', n: 2 }, 1], ['pop', { rule: 'table', n: 5 }, 1], ['pop', { rule: 'table', n: 10 }, 1], ['pop', { rule: 'table', n: 3 }, 1])),
+  U('Letter catch', '🧺', c, ...['Animals', 'Fruits', 'Vehicles', 'School', 'Nature', 'Home'].map((t) => L(t, ['catch', { theme: t }, 4]))),
+  U('Word search', '🔎', c, ...[['Animals', 6, 3], ['Fruits', 7, 4], ['Nature', 7, 4], ['Vehicles', 7, 4], ['Food', 8, 5], ['School', 8, 5]].map(([t, size, k]) => L(t, ['search', { theme: t, size, k }, 2]))),
+  U('Sum memory', '🧠', c, ...[[8, 4], [10, 5], [12, 6], [18, 6]].map(([max, k], i) => L(`Sums ${i + 1}`, ['summemory', { max, k }, 2]))),
+];
+export const WORLDS = [
+  { id: 'm', title: 'Maths', sub: 'Numbers, sums, tables', colour: 'red', units: maths },
+  { id: 'e', title: 'English', sub: 'Letters, words, stories', colour: 'blue', units: english },
+  { id: 'h', title: 'हिन्दी', sub: 'Hindi', lang: 'hi', colour: 'orange', units: lang2('hi') },
+  { id: 't', title: 'తెలుగు', sub: 'Telugu', lang: 'te', colour: 'green', units: lang2('te') },
+  { id: 'g', title: 'My world', sub: 'Animals, India, good habits', colour: 'purple', units: world },
+  { id: 'f', title: 'Fun park', sub: 'Games and colouring', colour: 'yellow', units: fun },
+];
+// Every learning unit ends with a Treasure round (new questions mixed from the whole unit, wins the toy)
+// and a Remember round (questions from the four units before it, so older learning is recalled again later).
+WORLDS.filter((w) => w.id !== 'f').forEach((w) => {
+  const own = w.units.map((un) => un.levels.filter((l) => l.parts.some(([g]) => !['tale', 'taleq', 'taleorder'].includes(g))));
+  w.units.forEach((un, i) => {
+    if (own[i].length) un.levels.push({ title: 'Treasure round', treasure: 1, parts: [], mix: own[i], n: 16 });
+    const back = own.slice(Math.max(0, i - 4), i).flat();
+    if (back.length) un.levels.push({ title: 'Remember round', remember: 1, parts: [], mix: back, n: 15 });
+  });
+});
+export const LEVELS = {};
+WORLDS.forEach((w) => w.units.forEach((un, i) => { un.id = `${w.id}${i + 1}`; un.world = w; un.levels.forEach((l, k) => { l.id = `${un.id}.${k + 1}`; l.unit = un; l.k = k; LEVELS[l.id] = l; l.parts.forEach(([g]) => { if (!G[g]) throw new Error('unknown generator ' + g); }); }); }));
+export const TOTAL = Object.keys(LEVELS).length;

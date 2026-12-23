@@ -1,0 +1,17 @@
+tools/.out-*
+tools/emojis-*.json
+node_modules/
+release/
+*.jks
+key.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/
+tools/speech.json
+.claude/
+android/signing/
+*.keystore
+__pycache__/
+tools/emojis.json
